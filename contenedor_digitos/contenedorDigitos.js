@@ -6,31 +6,37 @@ class ContenedorDigitos extends HTMLElement{
         let shadowRoot = this.attachShadow({mode: 'open'});
         shadowRoot.innerHTML = `<style>${style}</style>` + '<slot></slot>';
         this.contador = 0;
+        this.actualizarTiempo = this.actualizarTiempo.bind(this);
     }
 
     connectedCallback(){
-        setInterval(()=>{
-            this.contador++;
-            this.actualizarTiempo();
-        },100);
+        // setInterval(()=>{
+        //     this.contador++;
+        //     this.actualizarTiempo();
+        // },100);
+        document.body.addEventListener('actualizarTiempo', this.actualizarTiempo);
+    }
+    disconnectedCallback(){
+        document.body.removeEventListener('actualizarTiempo', this.actualizarTiempo);
     }
     
-    actualizarTiempo(){
-        let tiempo = this.formatterTiempo(this.contador);
+     actualizarTiempo(event){
+         this.contador = event.detail.contador;
+         let tiempo = this.formatterTiempo(this.contador);
 
-        this.querySelector('#decenasHoras').numero = Math.floor(tiempo.horas / 10);
-        this.querySelector('#horas').numero = Math.floor(tiempo.horas % 10);
+         this.querySelector('#decenasHoras').numero = Math.floor(tiempo.horas / 10);
+         this.querySelector('#horas').numero = Math.floor(tiempo.horas % 10);
 
-        this.querySelector('#decenasMinutos').numero = Math.floor(tiempo.minutos / 10);
-        this.querySelector('#minutos').numero = Math.floor(tiempo.minutos % 10);
-        
-        this.querySelector('#decenasSegundos').numero = Math.floor(tiempo.segundos / 10);
-        this.querySelector('#segundos').numero = Math.floor(tiempo.segundos % 10);
+         this.querySelector('#decenasMinutos').numero = Math.floor(tiempo.minutos / 10);
+         this.querySelector('#minutos').numero = Math.floor(tiempo.minutos % 10);
+         
+         this.querySelector('#decenasSegundos').numero = Math.floor(tiempo.segundos / 10);
+         this.querySelector('#segundos').numero = Math.floor(tiempo.segundos % 10);
 
-        this.querySelector('#decenasCentesimas').numero = tiempo.decimas;
-        this.querySelector('#centesimas').numero = tiempo.centesimas;
-        
-    }
+         this.querySelector('#decenasCentesimas').numero = tiempo.decimas;
+         this.querySelector('#centesimas').numero = tiempo.centesimas;
+         
+     }
 
     formatterTiempo(contador){
         let horas, minutos, segundos, decimas, centesimas;
